@@ -13,12 +13,13 @@ def print_reponse(response, user_prompt, verbose):
 
     print("Reponse: ", response.text)
 
+
 def generate_content(client, messages):
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=messages
+        model="gemini-2.5-flash", contents=messages
     )
     return response
+
 
 def main():
     parser = argparse.ArgumentParser(description="Chatbot")
@@ -41,7 +42,7 @@ def main():
 
     if response == None:
         raise RuntimeError("Failed to get the response.")
-    
+
     if response.usage_metadata == None:
         raise RuntimeError("Usage metadata not found")
 
