@@ -2,6 +2,7 @@ import os
 import argparse
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 
 
 def print_reponse(response, user_prompt):
@@ -9,6 +10,13 @@ def print_reponse(response, user_prompt):
     print("Prompt tokens: ", response.usage_metadata.prompt_token_count)
     print("Response tokens: ", response.usage_metadata.candidates_token_count)
     print("Reponse: ", response.text)
+
+def generate_content(client, messages):
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=messages
+    )
+    return response
 
 def main():
     parser = argparse.ArgumentParser(description="Chatbot")
@@ -22,10 +30,9 @@ def main():
         raise RuntimeError("GEMINI_API_KEY environment variable not found")
 
     client = genai.Client(api_key=api_key)
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=user_prompt
-    )
+    messages = [types.Content(role="user", parts=[types.Part(text=user_prompt)])]
+
+    response = generate_content(client, messages)
 
     if response == None:
         raise RuntimeError("Failed to get the response.")
