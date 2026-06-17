@@ -5,7 +5,7 @@ from google import genai
 from google.genai import types
 
 
-def print_reponse(response, user_prompt, verbose):
+def print_reponse(response, user_prompt, verbose: bool):
     if verbose:
         print("User prompt: ", user_prompt)
         print("Prompt tokens: ", response.usage_metadata.prompt_token_count)
@@ -14,7 +14,7 @@ def print_reponse(response, user_prompt, verbose):
     print("Reponse: ", response.text)
 
 
-def generate_content(client, messages):
+def generate_content(client: genai.client, messages: list[types.Content]):
     response = client.models.generate_content(
         model="gemini-2.5-flash", contents=messages
     )
@@ -36,7 +36,9 @@ def main():
         raise RuntimeError("GEMINI_API_KEY environment variable not found")
 
     client = genai.Client(api_key=api_key)
-    messages = [types.Content(role="user", parts=[types.Part(text=user_prompt)])]
+    messages: list[types.Content] = [
+        types.Content(role="user", parts=[types.Part(text=user_prompt)])
+    ]
 
     response = generate_content(client, messages)
 
