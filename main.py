@@ -3,6 +3,7 @@ import argparse
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from prompts import system_prompt
 
 
 def print_reponse(response, user_prompt, verbose: bool):
@@ -11,12 +12,16 @@ def print_reponse(response, user_prompt, verbose: bool):
         print("Prompt tokens: ", response.usage_metadata.prompt_token_count)
         print("Response tokens: ", response.usage_metadata.candidates_token_count)
 
-    print("Reponse: ", response.text)
+    print("Response: ", response.text)
 
 
-def generate_content(client: genai.client, messages: list[types.Content]):
+def generate_content(client: genai.Client, messages: list[types.Content]):
     response = client.models.generate_content(
-        model="gemini-2.5-flash", contents=messages
+        model="gemini-2.5-flash",
+        contents=messages,
+        config=types.GenerateContentConfig(
+            system_instruction=system_prompt, temperature=0
+        ),
     )
     return response
 
