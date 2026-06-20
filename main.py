@@ -4,23 +4,31 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 from prompts import system_prompt
+from functions.call_function import available_functions
 
 
-def print_reponse(response, user_prompt, verbose: bool):
+def print_reponse(response: types.GenerateContentResponse, user_prompt, verbose: bool):
     if verbose:
         print("User prompt: ", user_prompt)
         print("Prompt tokens: ", response.usage_metadata.prompt_token_count)
         print("Response tokens: ", response.usage_metadata.candidates_token_count)
 
-    print("Response: ", response.text)
+    if not response.function_calls:
+        print("Response: ", response.text)
+        return
+
+    for function_call in response.function_calls:
+        print(f"Calling function: {function_call.name} ({function_call.args})")
 
 
-def generate_content(client: genai.Client, messages: list[types.Content]):
+def generate_content(
+    client: genai.Client, messages: list[types.Content]
+) -> types.GenerateContentResponse:
     response = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=messages,
         config=types.GenerateContentConfig(
-            system_instruction=system_prompt, temperature=0
+            system_instruction=system_prompt, tools=[available_functions], temperature=0
         ),
     )
     return response
@@ -45,7 +53,10 @@ def main():
         types.Content(role="user", parts=[types.Part(text=user_prompt)])
     ]
 
-    response = generate_content(client, messages)
+    try:
+        response = generate_content(client, messages)
+    except Exception as e:
+        print(f"Error: Google gemini error: {e}")
 
     if response == None:
         raise RuntimeError("Failed to get the response.")
